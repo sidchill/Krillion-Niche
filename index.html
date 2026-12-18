@@ -28,7 +28,7 @@ article{width:min(100%,940px);margin:auto;padding:18px min(5%,60px)}
 #note{overflow-wrap:anywhere}
 @media(max-aspect-ratio:1/1){
  header{flex:1}
- #pub{flex:none;height:54vw;object-fit:cover;object-position:35% center}
+ #pub{flex:none;height:auto;min-height:0;aspect-ratio:320/132;object-fit:contain}
  article{flex:2;display:flex;flex-direction:column;justify-content:center}
 }
 @media(max-height:540px) and (orientation:landscape){
@@ -48,7 +48,7 @@ article{flex:none;width:min(700px,92%);margin:14px auto 22px;padding:14px 24px 1
 .row{padding:0 0 12px;background:transparent;border:none;font-size:16px}
 #question{font-size:clamp(19px,2.4vw,26px);margin-bottom:12px}
 footer{margin-top:12px}
-@media(max-width:600px){article{padding:14px 12px}.row{font-size:13px}footer{gap:5px}header{flex:none;padding-block:18px}section{justify-content:center}article{margin-block:auto}#pub{margin-bottom:20px}}
+@media(max-width:600px){article{padding:14px 12px}.row{font-size:13px}footer{gap:5px}header{flex:none;padding-block:18px}section{justify-content:flex-start}article{margin-block:24px}#pub{margin-bottom:0}}
 @media(max-height:540px) and (orientation:landscape){article{padding:6px 16px}.row,footer{font-size:12px}.row{padding-bottom:4px}footer{margin-top:4px}#question{margin-bottom:6px}}
 #share,#status textarea{width:96%}#status{color:#ffcc75;font-size:15px}
 form{position:relative}
@@ -76,6 +76,18 @@ form{position:relative}
 #timer.urgent{color:#ff7561}
 @media(max-width:900px),(pointer:coarse){#replay,#retry,#random{display:none}footer:has(#note:empty):has(#flag[hidden]):has(#results[hidden]):not(:has(#daily)){display:none}}
 @media(max-width:540px){#dots{display:none}.row{gap:4px}}
+
+@media(max-width:900px),(pointer:coarse){
+ #street{object-fit:contain}
+ #pub{flex:none;height:auto;min-height:0;aspect-ratio:320/132;object-fit:contain}
+ header{flex:none}
+ #question{min-height:2.28em}
+}
+@media(max-height:520px) and (orientation:landscape) and (pointer:coarse){
+ #pub{height:49dvh;background:#190f20}
+ header{padding-block:2px}
+ article{margin-block:12px}
+}
 </style>
 <div id=entry><canvas id=street width=320 height=180></canvas><button class=primary id=start>START DRINKING &#9654;</button></div>
 <main inert>

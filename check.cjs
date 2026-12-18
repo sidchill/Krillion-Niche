@@ -47,7 +47,7 @@ if(!anim)throw Error(input.value)
 for(let u of [0,240,460,650,950,1250,1450,1730,1900,2100,2340,2700,3100,3450])frame(anim.start+u*beatMs/1000)
 if(anim.revealed||$('#score').textContent!==(points()-i*5)+' PTS')throw Error('early score')
 frame(anim.start+(rewardTime(i)+.1)*beatMs)
-if(!anim.revealed||$('#score').textContent!==points()+' PTS')throw Error('late score')
+if(anim|| (i<5&&(!deadline||input.disabled||$('#question').textContent!==deck[i][0]))||$('#score').textContent!==points()+' PTS')throw Error('late score')
 anim=null;render();frame(performance.now())
 }
 if(points()!==75||read(today).length!==5)throw Error('score')

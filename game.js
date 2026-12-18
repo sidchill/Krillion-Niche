@@ -107,7 +107,7 @@ function revealReward(){
  if(anim.revealed)return
  anim.revealed=true
  const t=anim.tier
- render()
+ finishRound()
  effect(2140,2070,.45)
  const melody=[null,[880,1320],[660,880,1320],[523,659,784,1047],[587,740,880,1175,1480],[523,659,784,1047,1319,1568,2093]][t]
  melody.forEach((hz,i)=>setTimeout(()=>effect(hz,hz,.32,'triangle'),80+i*96))
@@ -163,6 +163,12 @@ function tick(){
  if(!left)commit({tier:0})
 }
 setInterval(tick,100)
+function finishRound(){
+ anim=null
+ render()
+ beginRound()
+ if(state.length===5)results()
+}
 function commit(a){
  if(anim||state.length>=5)return
  if(deadline&&Date.now()>=deadline)a={tier:0}
@@ -184,8 +190,7 @@ function commit(a){
   render()
   effect(250,90,.3,'triangle')
  }
- function next(){anim=null;render();beginRound();if(state.length===5)results()}
- if(t)setTimeout(next,beatMs*(rewardTime(t)+1.12+t*.1));else setTimeout(next,2650)
+ if(!t)setTimeout(finishRound,2650)
 }
 form.onsubmit=e=>{
  e.preventDefault();tick();if(anim||state.length>=5)return

@@ -222,9 +222,24 @@ if(missed)c.translate(-Math.round(8*Math.sin(Math.PI*ease((u-1.05)/.38))),0)
 customer(z,u,t,160+dx)
 c.restore()
 if(missed)bouncer(u)
+if(lastPour){
+ const age=(ms-lastPour.start)/1000
+ if(age>1.1||anim)lastPour=null
+ else{
+  const {seat,tier}=lastPour
+  const y=Math.round(89-15*ease(age))
+  c.save()
+  c.globalAlpha=1-ease((age-.65)/.45)
+  label('+'+5*tier,seat,y+1,ink)
+  label('+'+5*tier,seat,y,gold)
+  for(let i=0;i<tier;i++)star(seat+Math.cos(i*4)*15,y+9+Math.sin(i*4)*6,lights[tier])
+  c.restore()
+ }
+}
 requestAnimationFrame(frame)}
 
 // Foreground patron, facing the bartender in profile.
+let lastPour=null
 const rewardTime=t=>t===5?3.86:3.47
 function crown(x,y){
  r(x-6,y+1,13,4,gold)
@@ -293,42 +308,8 @@ function customer(z,u,t,seat){
   }
  }
  if(t&&u>=rewardTime(t)){
+  lastPour={seat,tier:t,start:performance.now()}
   revealReward()
-  const age=u-rewardTime(t)
-  const burst=ease(age/.7)
-  glow(seat,106,Math.round(18+18*burst),lights[t]+'77')
-  if(age<.85)for(let i=0;i<6+t*3;i++){
-   const angle=i*2.4, radius=10+burst*(18+i%4*6)
-   const px=seat+Math.cos(angle)*radius,py=106+Math.sin(angle)*radius-20*burst
-   if(i%3===0&&age<.6)star(px,py,cream)
-   else r(px,py,2,2,i%2?gold:lights[t])
-  }
-  const title=(special?'SPLIT THE G!':drinks[t].toUpperCase())+' +'+5*t
-  const width=Math.max(56,title.length*6+6)
-  const cx=160, top=35+Math.round(8*(1-ease(age/.16)))
-  const height=34
-  if(t>=3){
-   glow(cx,top+17,width+20,lights[t]+'aa')
-   for(let i=0;i<(t-2)*10;i++){
-    const px=cx+Math.sin(i*41)*(width+26)
-    const py=top+16+Math.cos(i*41)*(21+age*19)
-    if(i%4===0)star(px,py,cream)
-    else r(px,py,2,3,i%2?lights[t]:gold)
-   }
-  }
-  r(cx-width,top,2*width,height,ink)
-  r(cx-width+2,top+2,2*width-4,height-4,lights[t])
-  r(cx-width+3,top+3,2*width-6,height-6,'#481c32')
-  label(title,cx,top+5,cream,2)
-  label(names[t].toUpperCase(),cx,top+22,t===5?gold:lights[t])
-  for(let i=0;i<t;i++)star(cx+(i-(t-1)/2)*10,top+39,lights[t])
-  if(special)crown(cx,top-3)
- }
- if(special&&u>3.86){
-  let pulse=ease((u-3.86)/.28)
-  glow(seat,106,Math.round(22+10*pulse),'#ffb93366')
-
-  for(let i=0;i<12;i++)star(seat+Math.cos(i*2.4)*25,100-((u*38+i*11)%54),i%2?cream:gold)
  }
 }
 
