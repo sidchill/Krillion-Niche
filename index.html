@@ -1,0 +1,90 @@
+﻿<!doctype html>
+<meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Last Call · Daily Pub Trivia</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at center,#381e31,transparent 72%),#100d19;color:#ffeac0;font:bold 18px monospace;min-height:100svh;display:grid;place-items:center}
+main{width:min(820px,96vw);text-align:center;padding:20px 0}header,.row,form,footer{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{margin:0 2% 22px}header div{width:65%}canvas{image-rendering:pixelated;display:block;width:100%}
+button,input{font:inherit;color:inherit;border:0;border-radius:0;padding:12px;background:#392338;box-shadow:inset 0 0 0 2px #865261,0 4px #080610}
+button{cursor:pointer}button:hover{filter:brightness(1.25)}button:active{transform:translateY(3px)}header button{width:44px;padding:10px}
+section,dialog{background:#241729;box-shadow:0 0 0 3px #170d18,0 0 0 6px #995437,0 0 0 9px #120914,0 12px 32px #080610;margin:0 10px}
+.row{padding:15px 5%;background:#341e2a;border-block:3px solid #9d5135;color:#ffc05a}
+article{padding:24px 6% 18px}#question{font: bold clamp(21px,3.4vw,31px)/1.14 'Courier New',monospace;letter-spacing:-1px;margin:0 auto 22px;text-wrap:balance}
+input{min-width:0;flex:1;background:#140f20;box-shadow:0 0 0 2px #865261;padding:15px;font-size:20px}input:focus{outline:2px solid #ffbc59}input::placeholder{color:#ac8492}
+.primary{background:#ffb347;color:#351929;box-shadow:inset 0 3px #ffe095,0 4px #ab4926;padding:17px 22px}
+footer{margin-top:18px;font-size:16px;color:#c99991}footer button{padding:5px;background:none;box-shadow:none;color:#ffd393}
+dialog{margin:auto;width:min(420px,90vw);color:inherit;line-height:1.5;border:none;padding:24px;text-align:center}dialog::backdrop{background:#080611cc}dialog button{margin:10px 5px}#card{margin-bottom:14px}
+@media(max-width:600px){main{width:98vw}article{padding:20px 4% 12px}.row,footer{font-size:13px}.primary{padding:17px 10px;font-size:16px}header button{width:36px;padding:8px}input{font-size:16px}#pub{height:52vw;object-fit:cover}footer{text-align:left}footer button{white-space:nowrap}}
+
+body{display:block;background:#241729}
+main{margin:0;width:100%;padding:0;min-height:100dvh;display:flex;flex-direction:column}
+header{margin:0;padding:10px 4%;background:#160e1c}
+header div{width:min(62%,460px,50vh)}
+section{margin:0;box-shadow:none;flex:1;display:flex;flex-direction:column;min-width:0}
+#pub{height:0;flex:1 0 auto;min-height:min(34vw,48vh);width:100%;object-fit:fill}
+.row{padding:12px max(5%,(100% - 820px)/2)}
+article{width:min(100%,940px);margin:auto;padding:18px min(5%,60px)}
+#question{margin-bottom:16px}
+#note{overflow-wrap:anywhere}
+@media(max-aspect-ratio:1/1){
+ header{flex:1}
+ #pub{flex:none;height:54vw;object-fit:cover;object-position:35% center}
+ article{flex:2;display:flex;flex-direction:column;justify-content:center}
+}
+@media(max-height:540px) and (orientation:landscape){
+ header{padding:4px 3%}header div{width:200px}
+ article{padding:8px 4%}#question{font-size:19px;margin-bottom:8px}
+ footer{margin-top:7px}.row{padding-block:5px}
+ input,.primary{padding:8px}
+}
+
+#note{flex:1;text-align:left}
+#replay{color:#ffbc55}
+#replay:disabled{opacity:.45}
+dialog button{font-size:16px;padding:10px}
+
+section{background:repeating-linear-gradient(0deg,#431e26 0 3px,#692d28 3px 7px,#552326 7px 44px,#80352a 44px 47px)}
+article{flex:none;width:min(700px,92%);margin:14px auto 22px;padding:14px 24px 10px;background:#211526;box-shadow:0 0 0 3px #100d19,0 0 0 6px #e4994e,0 0 0 9px #240f19,0 14px 0 #311822}
+.row{padding:0 0 12px;background:transparent;border:none;font-size:16px}
+#question{font-size:clamp(19px,2.4vw,26px);margin-bottom:12px}
+footer{margin-top:12px}
+@media(max-width:600px){article{padding:14px 12px}.row{font-size:13px}footer{gap:5px}header{flex:none;padding-block:18px}section{justify-content:center}article{margin-block:auto}#pub{margin-bottom:20px}}
+@media(max-height:540px) and (orientation:landscape){article{padding:6px 16px}.row,footer{font-size:12px}.row{padding-bottom:4px}footer{margin-top:4px}#question{margin-bottom:6px}}
+#share,#status textarea{width:96%}#status{color:#ffcc75;font-size:15px}
+form{position:relative}
+#suggest{position:absolute;bottom:calc(100% + 10px);left:0;z-index:3;max-width:100%;background:#ffce72;border:2px solid #ffce72;box-shadow:0 0 0 3px #190f20,0 5px 0 #190f20}
+#suggest:not([hidden]){display:flex}
+#suggest:after{content:"";position:absolute;left:16px;bottom:-7px;border:6px solid transparent;border-top-color:#ffce72;border-bottom:0}
+#suggest button{font-size:16px;box-shadow:none;padding:8px 12px}
+#accept{background:#ffce72;color:#27182c;overflow-wrap:anywhere;min-width:0}
+#edit{background:#392338;color:#ffce72}
+
+#icons{font:24px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif;margin:6px 0}
+#entry{position:fixed;inset:0;z-index:10;background:#171124;overflow:hidden}
+#street{position:absolute;width:100%;height:100%;object-fit:cover}
+#start,#bypass{position:absolute;left:50%;translate:-50% 0;white-space:nowrap}
+#start{bottom:13%;font-size:clamp(17px,2.2vw,25px)}
+#bypass{bottom:2%;font-size:14px;padding:6px 12px}
+@media(max-aspect-ratio: 13/10){#street{object-fit:contain}#start{bottom:11%}}
+#flag{white-space:nowrap}footer{flex-wrap:wrap}
+
+[hidden]{display:none!important}
+#entry{background:linear-gradient(#21172f 50%,#302036 50%)}
+@media(min-aspect-ratio:19/10){#street{object-fit:contain}}
+
+#timer{font-variant-numeric:tabular-nums;color:#fff2bd}
+#timer.urgent{color:#ff7561}
+@media(max-width:900px),(pointer:coarse){#replay,#retry,#random{display:none}footer:has(#note:empty):has(#flag[hidden]):has(#results[hidden]):not(:has(#daily)){display:none}}
+@media(max-width:540px){#dots{display:none}.row{gap:4px}}
+</style>
+<div id=entry><canvas id=street width=320 height=180></canvas><button class=primary id=start>START DRINKING &#9654;</button></div>
+<main inert>
+<header><button id=sound aria-label="Toggle sound"><canvas width=13 height=13></canvas></button><div><canvas id=logo width=202 height=30></canvas></div><button id=help aria-label="How to play"><canvas width=13 height=13></canvas></button></header>
+<section><canvas id=pub width=320 height=132 aria-label="Animated pub and drinks"></canvas>
+<article><div class=row><span id=round></span><span id=timer role=timer></span><span id=dots></span><span id=score></span></div>
+<div id=question></div>
+<form><input required maxlength=80 autocorrect="off" spellcheck="false" autocomplete=off aria-label="Your answer" placeholder="Type your answer..."><div id=suggest hidden role=status><button type=button id=accept title="Use this correction"><span id=prompt></span></button><button type=button id=edit aria-label="Dismiss correction">&times;</button></div><button class=primary>SUBMIT ▶</button></form>
+<footer><span id=note></span><button id=flag hidden>Flag answer</button><button id=replay>Replay</button><button id=results hidden>Results</button></footer></article></section>
+</main>
+<dialog><div id=info></div><button onclick="this.parentNode.close()">Close</button></dialog>
+<script src="questions.js"></script><script src="art.js"></script><script src="entry.js"></script><script src="game.js"></script>
