@@ -1,6 +1,6 @@
 ﻿const vm=require('vm'),fs=require('fs'),noop=()=>{},els={},storage={}
 const context=new Proxy({createRadialGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]||noop})
-function element(){return {toBlob:noop,getContext:()=>context,style:{},showModal:noop,close:noop,focus:noop,select:noop}}
+function element(){return {append:noop,cloneNode:element,removeAttribute:noop,setAttribute:noop,animate:()=>({}),toBlob:noop,getContext:()=>context,style:{},showModal:noop,close:noop,focus:noop,select:noop}}
 const location={protocol:'file:'};const document={querySelector:s=>els[s]??=element(),createElement:element}
 let tests=`
 localStorage.removeItem('test-key')
@@ -11,6 +11,7 @@ frame(arrival+1200)
 if(!$('#entry').hidden||$('main').inert)throw Error('intro')
 if(timer.textContent!=='30s')throw Error('timer start')
 for(const q of bank){
+ if(q[5].includes(','))throw Error('multiple splits')
  const seen=new Set()
  for(let tier=1;tier<=5;tier++)for(const entry of q[tier].split(',')){
   for(const alias of new Set(entry.split('|').map(norm))){
@@ -44,10 +45,18 @@ for(let i=1;i<=5;i++){
 input.value=deck[i-1][i].split(',')[0].split('|')[0]
 form.onsubmit({preventDefault(){}})
 if(!anim)throw Error(input.value)
+if(sipZoom(0,i)!==1||sipZoom(2.4,i)<1.3||sipZoom(rewardTime(i),i)!==1)throw Error('camera')
 for(let u of [0,240,460,650,950,1250,1450,1730,1900,2100,2340,2700,3100,3450])frame(anim.start+u*beatMs/1000)
+frame(anim.start+(rewardTime(i)-.35)*beatMs)
+if(!anim.tapped)throw Error('missing glass tap')
 if(anim.revealed||$('#score').textContent!==(points()-i*5)+' PTS')throw Error('early score')
 frame(anim.start+(rewardTime(i)+.1)*beatMs)
-if(anim|| (i<5&&(!deadline||input.disabled||$('#question').textContent!==deck[i][0]))||$('#score').textContent!==points()+' PTS')throw Error('late score')
+if(i<5){
+ if(!pendingPour()||pour.hidden||deadline||$('#question').textContent===deck[i][0])throw Error('pause')
+ pour.onclick()
+ if(pendingPour()||!pour.hidden)throw Error('resume')
+}else if(!pour.hidden)throw Error('extra pour')
+if(anim|| (i<5&&(!deadline||input.readOnly||$('#question').textContent!==deck[i][0]))||$('#score').textContent!==points()+' PTS')throw Error('late score')
 anim=null;render();frame(performance.now())
 }
 if(points()!==75||read(today).length!==5)throw Error('score')
@@ -62,7 +71,11 @@ for(let i=0;i<5;i++){
  tick()
  if(anim?.tier!==0||state.length!==i+1)throw Error('timeout')
  for(let u of [.1,.6,.95,1.2,1.8,2.1])frame(anim.start+u*beatMs)
- anim=null;render();beginRound()
+ finishRound()
+ if(i<4){
+  if(pour.hidden||deadline)throw Error('timeout pause')
+  pour.onclick()
+ }
 }
 results()
 if(JSON.stringify(read(today))!==snapshot)throw Error('daily overwritten')

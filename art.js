@@ -115,9 +115,15 @@ function arm(x,y,a,b,fabric,highlight,skin,shadow){
  r(a-5,b-4,11,9,skin)
  r(a-5,b+3,11,2,shadow)
 }
+function sipZoom(u,t){
+ if(!t)return 1
+ const landing=rewardTime(t)
+ return 1+.32*ease((u-1.52)/.86)*(1-ease((u-landing+.91)/.91))
+}
 function frame(ms){
 c=ctx;c.drawImage(bg,0,0)
 let z=ms/1000,u=anim?(ms-anim.start)/beatMs:0,t=anim?.tier||0,slot=state.length-1,dx=slot*40-80
+pub.style.transform='scale('+sipZoom(u,t)+')'
 for(let x of [64,256]){
 r(x,0,2,17,ink);r(x-5,14,12,5,'#cc7135')
 for(let i=0;i<10;i++)r(x-6-i,18+i,14+i*2,1,i<8?'#8e3929':gold)
@@ -137,9 +143,9 @@ for(let x of [-24,17]){box(x,43,8,13,ink);box(x+2,45,5,8,shade)}
 box(-18,31,36,27,shade);box(-16,33,31,25,skin);box(-13,52,27,13,skin)
 box(-23,23,43,10,ink);box(-18,18,33,10,ink);box(-10,15,20,8,ink);box(-19,26,10,12,ink);box(11,28,8,10,ink)
 box(-16,22,24,4,'#673043');box(-9,19,21,3,'#914335');box(-19,26,8,4,'#673043')
-for(let x of [-12,6]){box(x-1,38+(t? -2:0),9,3,ink);box(x+2,44,4,z%3.7<.15||t&&x>0?1:5,ink);box(x-2,50,7,3,'#f57950')}
+for(let x of [-12,6]){box(x-1,38+(t&&u<2.8? -2:0),9,3,ink);box(x+2,44,4,z%3.7<.15||t&&u<1.8&&x>0?1:5,ink);box(x-2,50,7,3,'#f57950')}
 box(-4,47,9,6,'#ff9257');box(-2,47,5,2,'#ffda88')
-box(-14,55,29,5,ink);box(-10,53,21,4,ink);box(-17,53,5,5,ink);box(13,53,5,5,ink);box(-6,59,13,5,ink);box(-4,59,9,t?3:1,cream)
+box(-14,55,29,5,ink);box(-10,53,21,4,ink);box(-17,53,5,5,ink);box(13,53,5,5,ink);box(-6,59,13,5,ink);box(-4,59,9,t&&u<2.95?3:1,cream)
 c.restore()
 r(0,97,320,35,ink);r(0,99,320,27,'#aa4828');for(let i=0;i<4;i++){r(0,99+7*i,320,2,'#e47a38');r(0,105+i*7,320,1,'#61252a');for(let j=0;j<14;j++)r((j*73+i*29)%320,102+i*7,6+j%12,1,'#83302a')}
 r(0,126,320,2,'#ffb653');r(0,129,320,3,'#652332')
@@ -154,7 +160,7 @@ let hx=130+shake+Math.round(12*tilt),hy=96-Math.round(28*lift)+shake
 // Release the glass after the initial push.
 for(let d of [-1,1]){
  let a=160+d*30,b=95
- if(t&&d<0&&t!==2){a=hx;b=hy}
+ if(t&&u<1.6&&d<0&&t!==2){a=hx;b=hy}
  if(t&&d>0){
   let reach=ease(u/.28)*(1-ease((u-1.42)/.36))
   a+=Math.round((x+12-a)*reach);b+=Math.round((y-7-b)*reach)
@@ -265,7 +271,10 @@ function roundBadge(x,t){
 function customer(z,u,t,seat){
  const special=t===5, end=special?3.16:2.77
  const reach=ease((u-1.49)/.33)*(1-ease((u-end-.36)/.24))
- const lift=ease((u-1.82)/.46)*(1-ease((u-end)/.43))
+ // Accelerate into the bar, then rebound two pixels before releasing.
+ const fall=Math.min(1,Math.max(0,(u-end)/.31))
+ const impact=u-end-.31
+ const lift=ease((u-1.82)/.46)*(1-fall*fall)
  const sip=ease((u-2.28)/(special?.62:.31))
  const tilt=sip*(1-ease((u-end+.18)/.18))
  const skin='#e98a56',shadow='#aa4c36',hair='#392136',coat='#30578b'
@@ -286,8 +295,9 @@ function customer(z,u,t,seat){
  for(let i=27;i<64;i+=5)r(i,67,2,5,'#db772f')
  c.restore()
  let h=[0,9,20,19,21,24][t],w=[0,4,5,6,6,9][t]
- let transfer=ease((u-end-.36)/.34)
+ let transfer=ease((impact-.13)/.25)
  let x=90+(66+w-90)*lift+(seat-90)*transfer,y=118+(87+bob+h-118)*lift
+ if(impact>0&&impact<.12)y-=2*Math.sin(Math.PI*impact/.12)
  let angle=-tilt*(special?.96:1.15)
  let handX=x-(seat-90)*transfer-w+Math.cos(angle)*w-Math.sin(angle)*h*.65
  let handY=y-h+Math.sin(angle)*w+Math.cos(angle)*h*.65
@@ -296,6 +306,22 @@ function customer(z,u,t,seat){
   c.save();c.translate(Math.round(x-w),Math.round(y-h));c.rotate(angle)
   drink(w,h,t,remaining(t,sip))
   c.restore()
+ }
+ if(t&&impact>=0&&impact<.38){
+  if(!anim.tapped){
+   anim.tapped=true
+   effect(155,64,.095)
+   effect(1020,840,.045)
+  }
+  const rim=118-h-(t===2?6:0)
+  for(const [side,distance,height,duration] of [[1,18,7,.34],[-1,13,5,.29],[1,11,10,.37]]){
+   const p=impact/duration
+   if(p>=1)continue
+   const px=90+side*((t===2?1:w-1)+distance*p)
+   const py=rim+(118-rim)*p*p-4*height*p*(1-p)
+   r(px,py,2,2,t===5||t===3?cream:lights[t])
+   r(px,py-1,1,1,cream)
+  }
  }
  let a=61+(handX-61)*reach,b=122+(handY-122)*reach
  arm(46,119,a,b,coat,'#6594bd',skin,shadow)

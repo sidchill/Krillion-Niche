@@ -24,11 +24,19 @@ function streetFrame(ms){
   requestAnimationFrame(frame)
   return
  }
- c=$('#street').getContext('2d')
- r(0,0,320,180,'#21172f')
+ const street=$('#street')
+ const portrait=window.innerHeight>=window.innerWidth
+ const height=portrait?Math.ceil(320*window.innerHeight/(1.32*window.innerWidth)):180
+ if(street.height!==height)street.height=height
+ const sky=Math.round((height-180)*.47)
+ c=street.getContext('2d')
+ c.save()
+ c.translate(0,sky)
+ r(0,-sky,320,height,'#21172f')
+ for(let i=0;i<sky;i++)r(i*73%320,-1-i,1,1,i%6?'#965672':cream)
  for(let i=0;i<55;i++)r(i*71%320,i*i%50,1,1,i%4?'#965672':cream)
- r(0,115,320,65,'#302036')
- for(let j=0;j<9;j++)for(let i=-1;i<17;i++)r(i*21+j%2*10,116+j*8,20,7,['#422739','#362339','#49293a'][(i+j+3)%3])
+ r(0,115,320,height,'#302036')
+ for(let j=0;j*8<height-sky-115;j++)for(let i=-1;i<17;i++)r(i*21+j%2*10,116+j*8,20,7,['#422739','#362339','#49293a'][(i+j+3)%3])
  r(23,26,274,90,ink)
  for(let j=0;j<14;j++)for(let i=0;i<16;i++)r(25+i*17,31+j*6,16,5,(i+j)%3?'#68303a':'#512336')
  for(let x of [21,288,120,189]){
@@ -83,7 +91,8 @@ function streetFrame(ms){
  let armX=Math.round(Math.sin(step)*6)
  r(armX-4,-25,7,10,'#4979aa');r(armX-4,-16,7,5,'#e98a56')
  c.restore()
- if(u>1.78)r(0,0,320,180,'rgba(16,9,22,'+ease((u-1.78)/.4)+')')
+ if(u>1.78)r(0,-sky,320,height,'rgba(16,9,22,'+ease((u-1.78)/.4)+')')
+ c.restore()
  c=ctx
  requestAnimationFrame(streetFrame)
 }

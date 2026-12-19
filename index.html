@@ -14,21 +14,21 @@ input{min-width:0;flex:1;background:#140f20;box-shadow:0 0 0 2px #865261;padding
 .primary{background:#ffb347;color:#351929;box-shadow:inset 0 3px #ffe095,0 4px #ab4926;padding:17px 22px}
 footer{margin-top:18px;font-size:16px;color:#c99991}footer button{padding:5px;background:none;box-shadow:none;color:#ffd393}
 dialog{margin:auto;width:min(420px,90vw);color:inherit;line-height:1.5;border:none;padding:24px;text-align:center}dialog::backdrop{background:#080611cc}dialog button{margin:10px 5px}#card{margin-bottom:14px}
-@media(max-width:600px){main{width:98vw}article{padding:20px 4% 12px}.row,footer{font-size:13px}.primary{padding:17px 10px;font-size:16px}header button{width:36px;padding:8px}input{font-size:16px}#pub{height:52vw;object-fit:cover}footer{text-align:left}footer button{white-space:nowrap}}
+@media(max-width:600px){main{width:98vw}article{padding:20px 4% 12px}.row,footer{font-size:13px}.primary{padding:17px 10px;font-size:16px}header button{width:36px;padding:8px}input{font-size:16px}#stage{height:52vw;object-fit:cover}footer{text-align:left}footer button{white-space:nowrap}}
 
 body{display:block;background:#241729}
 main{margin:0;width:100%;padding:0;min-height:100dvh;display:flex;flex-direction:column}
 header{margin:0;padding:10px 4%;background:#160e1c}
 header div{width:min(62%,460px,50vh)}
 section{margin:0;box-shadow:none;flex:1;display:flex;flex-direction:column;min-width:0}
-#pub{height:0;flex:1 0 auto;min-height:min(34vw,48vh);width:100%;object-fit:fill}
+#stage{height:0;flex:1 0 auto;min-height:min(34vw,48vh);width:100%;object-fit:fill}
 .row{padding:12px max(5%,(100% - 820px)/2)}
 article{width:min(100%,940px);margin:auto;padding:18px min(5%,60px)}
 #question{margin-bottom:16px}
 #note{overflow-wrap:anywhere}
 @media(max-aspect-ratio:1/1){
  header{flex:1}
- #pub{flex:none;height:auto;min-height:0;aspect-ratio:320/132;object-fit:contain}
+ #stage{flex:none;height:auto;min-height:0;aspect-ratio:320/132;object-fit:contain}
  article{flex:2;display:flex;flex-direction:column;justify-content:center}
 }
 @media(max-height:540px) and (orientation:landscape){
@@ -48,7 +48,7 @@ article{flex:none;width:min(700px,92%);margin:14px auto 22px;padding:14px 24px 1
 .row{padding:0 0 12px;background:transparent;border:none;font-size:16px}
 #question{font-size:clamp(19px,2.4vw,26px);margin-bottom:12px}
 footer{margin-top:12px}
-@media(max-width:600px){article{padding:14px 12px}.row{font-size:13px}footer{gap:5px}header{flex:none;padding-block:18px}section{justify-content:flex-start}article{margin-block:24px}#pub{margin-bottom:0}}
+@media(max-width:600px){article{padding:14px 12px}.row{font-size:13px}footer{gap:5px}header{flex:none;padding-block:18px}section{justify-content:flex-start}article{margin-block:24px}#stage{margin-bottom:0}}
 @media(max-height:540px) and (orientation:landscape){article{padding:6px 16px}.row,footer{font-size:12px}.row{padding-bottom:4px}footer{margin-top:4px}#question{margin-bottom:6px}}
 #share,#status textarea{width:96%}#status{color:#ffcc75;font-size:15px}
 form{position:relative}
@@ -74,27 +74,91 @@ form{position:relative}
 
 #timer{font-variant-numeric:tabular-nums;color:#fff2bd}
 #timer.urgent{color:#ff7561}
-@media(max-width:900px),(pointer:coarse){#replay,#retry,#random{display:none}footer:has(#note:empty):has(#flag[hidden]):has(#results[hidden]):not(:has(#daily)){display:none}}
-@media(max-width:540px){#dots{display:none}.row{gap:4px}}
 
 @media(max-width:900px),(pointer:coarse){
  #street{object-fit:contain}
- #pub{flex:none;height:auto;min-height:0;aspect-ratio:320/132;object-fit:contain}
+ #stage{flex:none;height:auto;min-height:0;aspect-ratio:320/132;object-fit:contain}
  header{flex:none}
  #question{min-height:2.28em}
 }
-@media(max-height:520px) and (orientation:landscape) and (pointer:coarse){
- #pub{height:49dvh;background:#190f20}
- header{padding-block:2px}
- article{margin-block:12px}
+
+#stage{position:relative;overflow:hidden;background:#190f20}
+#pub{position:absolute;inset:0;width:100%;height:100%;transform-origin:5% 70%}
+#clock{position:relative;background:#190f20;padding:10px 0;--color:#ffbc49}
+#track{height:8px;background:#47253a}
+#fill{height:100%;background:var(--color);transform-origin:left;transition:transform .1s linear}
+#timer{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#190f20;color:var(--color);border:2px solid currentColor;min-width:84px;padding:3px 8px;font:bold 24px/1 monospace;box-shadow:0 3px #100918}
+#clock:has(.urgent){--color:#ff7060}
+#timer:empty{visibility:hidden}
+#pour{width:100%}
+#prompts{display:grid;align-items:center}
+#prompts>*{grid-area:1/1}
+#prompts .measure{visibility:hidden;pointer-events:none}
+#question,.measure{font:bold clamp(19px,2.4vw,26px)/1.14 'Courier New',monospace;letter-spacing:-1px;text-wrap:balance;margin:0 auto 12px}
+@media(max-width:900px),(pointer:coarse),(max-aspect-ratio:1/1){#pub{object-fit:contain}}
+@media(max-height:540px){#clock{padding:7px 0}#timer{font-size:18px}#question,.measure{font-size:19px;margin-bottom:6px}}
+@media(prefers-reduced-motion:reduce){#pub{transform:none!important}}
+@media(max-aspect-ratio:1/1){
+ #entry{display:grid;place-items:center}
+ #street{position:static;width:132%;max-width:none;height:auto;justify-self:center}
+ #start{bottom:16%;font-size:clamp(18px,5vw,24px);padding:18px 24px}
+ header{padding:clamp(12px,3.5dvh,42px) 4%}
+ header button{width:44px;padding:10px;flex:none}
+ header div{width:min(460px,calc(100% - 108px))}
+ #stage{flex:none;aspect-ratio:auto;height:min(52vw,37dvh)}
+ #pub{object-fit:cover;object-position:22% bottom;transform-origin:5% 77%}
+ article{margin-block:auto;padding:clamp(14px,2.8dvh,26px) 4% 8px}
+ section{padding-bottom:24px}
+ #clock{margin-bottom:24px;padding-block:14px}
+ .row{font-size:clamp(12px,3.6vw,16px);gap:3px;white-space:nowrap;padding-bottom:18px}
+ #question,.measure{font-size:clamp(19px,5.6vw,26px);margin-bottom:18px}
+ form{gap:8px}
+ input{padding:16px 9px}
+ .primary{padding:16px 12px}
+ footer{margin-top:8px;font-size:15px}
+ footer button,#suggest button{min-height:44px}
+ dialog{padding:16px;max-height:90dvh}
+}
+@media(max-width:600px) and (min-height:710px) and (orientation:portrait){
+ article{margin-top:clamp(12px,5dvh,56px)}
+ form{flex-direction:column;align-items:stretch;gap:14px}
+ input{flex:none;font-size:18px;padding:16px}
+ .primary{font-size:18px}
+}
+@media(max-width:360px){
+ .primary{padding-inline:8px;font-size:15px}
+ .row{font-size:11px}
+}
+@media(max-height:650px) and (orientation:portrait){
+ header{padding-block:8px}
+ #clock{margin-bottom:16px;padding-block:9px}
+ article{padding-block:10px 2px}
+ .row{padding-bottom:8px}
+ #question,.measure{margin-bottom:10px}
+}
+@media(max-height:540px) and (orientation:landscape){
+ main{display:grid;grid-template-columns:48% 52%;grid-template-rows:1fr auto 1fr;background:#190f20}
+ section{display:contents}
+ header{grid-column:1;grid-row:1;align-self:end;padding:12px 4%}
+ header div{width:min(200px,55%)}
+ #stage{grid-column:1;grid-row:2;height:auto;min-height:0;aspect-ratio:320/132}
+ #pub{object-fit:contain}
+ #clock{grid-column:1;grid-row:3;align-self:start}
+ article{grid-column:2;grid-row:1/-1;align-self:center;width:calc(100% - 32px);padding:18px 12px;margin-block:16px}
+ #question,.measure{margin-bottom:16px}
+ .row{padding-bottom:14px}
+ .row{gap:3px;font-size:11px}
+ input,.primary{font-size:16px;padding:12px 7px}
+ footer button{min-height:36px}
 }
 </style>
 <div id=entry><canvas id=street width=320 height=180></canvas><button class=primary id=start>START DRINKING &#9654;</button></div>
 <main inert>
 <header><button id=sound aria-label="Toggle sound"><canvas width=13 height=13></canvas></button><div><canvas id=logo width=202 height=30></canvas></div><button id=help aria-label="How to play"><canvas width=13 height=13></canvas></button></header>
-<section><canvas id=pub width=320 height=132 aria-label="Animated pub and drinks"></canvas>
-<article><div class=row><span id=round></span><span id=timer role=timer></span><span id=dots></span><span id=score></span></div>
-<div id=question></div>
+<section><div id=stage><canvas id=pub width=320 height=132 aria-label="Animated pub and drinks"></canvas></div><div id=clock><div id=track><div id=fill></div></div><span id=timer role=timer></span></div>
+<article><div class=row><span id=round></span><span id=dots></span><span id=score></span></div>
+<div id=prompts><div id=question></div></div>
+<button class=primary id=pour hidden>NEXT POUR ▶</button>
 <form><input required maxlength=80 autocorrect="off" spellcheck="false" autocomplete=off aria-label="Your answer" placeholder="Type your answer..."><div id=suggest hidden role=status><button type=button id=accept title="Use this correction"><span id=prompt></span></button><button type=button id=edit aria-label="Dismiss correction">&times;</button></div><button class=primary>SUBMIT ▶</button></form>
 <footer><span id=note></span><button id=flag hidden>Flag answer</button><button id=replay>Replay</button><button id=results hidden>Results</button></footer></article></section>
 </main>

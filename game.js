@@ -27,12 +27,19 @@ let state=read(today),anim=null,on=true,ac
 const form=$('form'),input=$('input'),note=$('#note'),modal=$('dialog'),info=$('#info'),showResults=$('#results'),names=['Timed out','Common','Uncommon','Rare','Very rare','One in an Alcoholic'],drinks=['','Shot','Lager','Stout','Cooler','Split the G']
 
 const dailyDeck=deck,dailyState=state,replay=$('#replay')
-let practice=false
+const pour=$('#pour')
+function pendingPour(){
+ if(!state.length||state.length>=5)return false
+ try{return JSON.parse(localStorage.getItem(key(today)+'-timer'))?.round!==state.length}
+ catch{return true}
+}
+let practice=false,paused=pendingPour()
 function switchMode(mode){
  if(anim)return
  modal.close()
  practice=mode!=='daily'
  state=practice?[]:dailyState
+ paused=!practice&&pendingPour()
  if(mode==='shuffle'){
   const previous=deck[0]
   deck=bank.slice()
@@ -116,20 +123,42 @@ $('#sound').onclick=()=>{speaker(on=!on);tone(440)}
 $('#help').onclick=()=>{
 info.innerHTML='<b>HOW TO PLAY</b><p>Type one answer per round. The first accepted answer counts. You have 30 seconds. Retry until time runs out. A timeout earns zero. Use each answer once.</p>'+names.slice(1).map((s,i)=>s+' · '+(i+1)*5+' pts · '+drinks[i+1]).join('<br>')+'<p>Rarity is hand-rated. All drinks are virtual. Five new rounds at midnight UTC.</p>';modal.showModal()}
 const points=()=>state.reduce((n,a)=>n+a.tier*5,0)
+// All prompts share one grid cell so line wrapping cannot move the camera.
+for(const q of bank){
+ const measure=document.createElement('div')
+ measure.className='measure'
+ measure.textContent=q[0]
+ $('#prompts').append(measure)
+}
 function render(){
  clearSuggestion()
  const hidden=anim&&!anim.revealed
  let n=state.length-(hidden?1:0)
  replay.disabled=!!anim
- $('#round').textContent=(practice?'PRACTICE ':'ROUND ')+Math.min(anim?state.length:n+1,5)+' / 5'
+ form.querySelector?.("button.primary")?.toggleAttribute("disabled",!!anim)
+ $('#round').textContent=(practice?'PRACTICE ':'ROUND ')+Math.min(anim||paused?state.length:n+1,5)+' / 5'
  $('#dots').textContent=Array.from({length:5},(_,i)=>i<n?state[i].tier?'◆':'×':'◇').join(' ')
  $('#score').textContent=(points()-(hidden?5*anim.tier:0))+' PTS'
  if(anim)return
- $('#question').textContent=n===5?'Last call!':deck[n][0]
- form.style.display=n===5?'none':'flex'
+ const question=$('#question')
+ pour.hidden=!paused
+ const last=state[n-1]
+ const nextText=paused?(last.tier?drinks[last.tier]+' · +'+last.tier*5+' pts':"Time’s up · 0 pts"):n===5?'Last call!':deck[n][0]
+ if(question.textContent&&question.textContent!==nextText&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){
+  const copy=question.cloneNode(true)
+  copy.removeAttribute('id')
+  copy.className='measure'
+  copy.style.visibility='visible'
+  copy.setAttribute('aria-hidden','true')
+  $('#prompts').append(copy)
+  copy.animate([{opacity:1},{opacity:0,transform:'translateY(-5px)'}],{duration:170,fill:'forwards'}).onfinish=()=>copy.remove()
+  question.animate([{opacity:0,transform:'translateY(5px)'},{opacity:1,transform:'none'}],{duration:220,delay:130,fill:'backwards'})
+ }
+ question.textContent=nextText
+ form.style.display=paused||n===5?'none':'flex'
  showResults.hidden=n!==5
  note.textContent=!saved&&!practice?'Storage unavailable':''
- input.value='';input.disabled=false
+ input.value='';input.readOnly=paused
 }
 const suggestion=$('#suggest')
 function clearSuggestion(){
@@ -145,7 +174,8 @@ let deadline=0
 function beginRound(){
  deadline=0
  timer.textContent=''
- if(state.length>=5)return
+ $('#fill').style.transform='scaleX(0)'
+ if(paused||state.length>=5)return
  deadline=Date.now()+30000
  if(!practice)try{
   const id=key(today)+'-timer'
@@ -158,42 +188,53 @@ function beginRound(){
 function tick(){
  if(!deadline||anim)return
  const left=Math.max(0,Math.ceil((deadline-Date.now())/1000))
- timer.textContent=left+'s'
+ $('#fill').style.transform='scaleX('+Math.min(1,Math.max(0,(deadline-Date.now())/30000))+')'
+ if(timer.textContent!==left+'s')timer.textContent=left+'s'
  timer.className=left<=5?'urgent':''
  if(!left)commit({tier:0})
 }
 setInterval(tick,100)
 function finishRound(){
  anim=null
+ paused=state.length<5
  render()
+ if(paused)return pour.focus({preventScroll:true})
  beginRound()
  if(state.length===5)results()
 }
+pour.onclick=()=>{
+ if(!paused)return
+ paused=false
+ render()
+ beginRound()
+ input.focus({preventScroll:true})
+}
 function commit(a){
- if(anim||state.length>=5)return
+ if(paused||anim||state.length>=5)return
  if(deadline&&Date.now()>=deadline)a={tier:0}
  deadline=0
  timer.textContent=a.tier?'':'0s'
+ $('#fill').style.transform='scaleX(0)'
  clearSuggestion()
  if(day()!==today)return location.reload()
  state.push(a)
  if(!practice)try{localStorage.setItem(key(today),JSON.stringify(state))}catch{saved=false}
  let t=a.tier
  if(t){
- anim={start:performance.now(),tier:t};input.disabled=true
+ anim={start:performance.now(),tier:t};input.readOnly=true
  note.textContent=''
  render();serveSounds(t)
  }else{
   if(modal.open)modal.close()
   anim={start:performance.now(),tier:0,revealed:true}
-  input.disabled=true;note.textContent=''
+  input.readOnly=true;note.textContent=''
   render()
   effect(250,90,.3,'triangle')
  }
  if(!t)setTimeout(finishRound,2650)
 }
 form.onsubmit=e=>{
- e.preventDefault();tick();if(anim||state.length>=5)return
+ e.preventDefault();tick();if(paused||anim||state.length>=5)return
  let a=match(deck[state.length],norm(input.value))
  if(!a||state.some(b=>b.keys?.some(k=>a.keys.includes(k)))){
  note.textContent=a?'Already used. Try another.':'Not on our list. Try another.'
@@ -213,7 +254,8 @@ function results(){
  info.innerHTML='<canvas id=card width=192 height=134></canvas><button class=primary id=share>Share score</button><div><button id=copy>Copy score</button><button id=save>Save PNG</button></div><div id=icons></div><div id=status role=status></div>'+ (best.tier?'Rarest | '+best.name+' | '+names[best.tier]+' ('+best.tier*5+' pts)<br>':'')
  info.innerHTML+=dailyButton()
  replayOptions()
- let card=$('#card');c=card.getContext('2d')
+ const card=$('#card')
+ c=card.getContext('2d')
  r(0,0,192,134,gold);r(2,2,188,130,ink);label('LAST CALL',96,8,gold,2,2)
  label(new Date(today*86400000).toISOString().slice(0,10),96,27,cream)
  label(points()+' / 125 PTS',96,40,cream,2)
