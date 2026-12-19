@@ -119,8 +119,16 @@ form{position:relative}
  footer button,#suggest button{min-height:44px}
  dialog{padding:16px;max-height:90dvh}
 }
+@media(max-width:600px) and (orientation:portrait){
+ header{padding-block:clamp(8px,1.7dvh,16px)}
+ #stage{height:min(66vw,36dvh)}
+ #pub{object-position:18% bottom}
+ #clock{margin-bottom:12px}
+ article{margin-top:12px;padding-top:14px}
+ .row{padding-bottom:10px}
+ #question,.measure{margin-bottom:12px}
+}
 @media(max-width:600px) and (min-height:710px) and (orientation:portrait){
- article{margin-top:clamp(12px,5dvh,56px)}
  form{flex-direction:column;align-items:stretch;gap:14px}
  input{flex:none;font-size:18px;padding:16px}
  .primary{font-size:18px}

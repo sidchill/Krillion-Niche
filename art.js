@@ -120,9 +120,12 @@ function sipZoom(u,t){
  const landing=rewardTime(t)
  return 1+.32*ease((u-1.52)/.86)*(1-ease((u-landing+.91)/.91))
 }
+const portraitPhone=window.matchMedia?.('(max-width:600px) and (orientation:portrait)')
 function frame(ms){
 c=ctx;c.drawImage(bg,0,0)
-let z=ms/1000,u=anim?(ms-anim.start)/beatMs:0,t=anim?.tier||0,slot=state.length-1,dx=slot*40-80
+let z=ms/1000,u=anim?(ms-anim.start)/beatMs:0,t=anim?.tier||0,slot=state.length-1
+// The close-up shows about 200 canvas pixels, from the patron to the last glass.
+const seatX=i=>80+(portraitPhone?.matches?30:40)*i
 pub.style.transform='scale('+sipZoom(u,t)+')'
 for(let x of [64,256]){
 r(x,0,2,17,ink);r(x-5,14,12,5,'#cc7135')
@@ -149,7 +152,7 @@ box(-14,55,29,5,ink);box(-10,53,21,4,ink);box(-17,53,5,5,ink);box(13,53,5,5,ink)
 c.restore()
 r(0,97,320,35,ink);r(0,99,320,27,'#aa4828');for(let i=0;i<4;i++){r(0,99+7*i,320,2,'#e47a38');r(0,105+i*7,320,1,'#61252a');for(let j=0;j<14;j++)r((j*73+i*29)%320,102+i*7,6+j%12,1,'#83302a')}
 r(0,126,320,2,'#ffb653');r(0,129,320,3,'#652332')
-for(let i=0;i<5;i++){let x=80+40*i;r(x-14,117,29,6,'#50212a');r(x-12,116,25,5,'#d48b51');r(x-10,117,21,3,'#894536')
+for(let i=0;i<5;i++){let x=seatX(i);r(x-14,117,29,6,'#50212a');r(x-12,116,25,5,'#d48b51');r(x-10,117,21,3,'#894536')
 
 }
 let slide=1-(1-ease((u-1.32)/.62))**2
@@ -182,7 +185,7 @@ if(t&&t!==2&&u<1.55){
  }
 }
 for(let i=0;i<5;i++){
- let tier=state[i]?.tier,px=80+40*i
+ let tier=state[i]?.tier,px=seatX(i)
  if(!tier||anim&&i===slot)continue
  glow(px,116,18,lights[tier]+'55')
  r(px-10,120,21,1,lights[tier])
@@ -225,7 +228,7 @@ if(arrival!==null){
 }
 const missed=anim&&t===0
 if(missed)c.translate(-Math.round(8*Math.sin(Math.PI*ease((u-1.05)/.38))),0)
-customer(z,u,t,160+dx)
+customer(z,u,t,seatX(slot))
 c.restore()
 if(missed)bouncer(u)
 if(lastPour){
